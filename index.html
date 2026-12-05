@@ -1438,14 +1438,50 @@
       var base = groundY + 8;
       ctx.fillStyle = 'rgba(120,160,210,.4)';
       ctx.beginPath(); ctx.ellipse(x, base + 3, 30, 5, 0, 0, 6.29); ctx.fill();
-      // 背后小天鹅翅膀
-      ctx.save();
-      ctx.translate(x + 19, base - 64); ctx.rotate(-0.55);
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath(); ctx.ellipse(0, 0, 15, 7, 0, 0, 6.29); ctx.fill();
-      ctx.strokeStyle = 'rgba(160,190,225,.85)'; ctx.lineWidth = 1.4;
-      ctx.beginPath(); ctx.ellipse(0, 0, 10, 4.4, 0, 0, 6.29); ctx.stroke();
-      ctx.restore();
+      // 背后天鹅翅膀：左右对称展开，多层羽毛层层叠叠，羽尖点金，华丽版
+      function drawWing(side) {
+        ctx.save();
+        ctx.translate(x + side * 9, base - 66);
+        ctx.scale(side, 1);
+        function feather(len, wid, ang, fill, stroke) {
+          ctx.save(); ctx.rotate(ang);
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.quadraticCurveTo(len * 0.45, -wid, len, 0);
+          ctx.quadraticCurveTo(len * 0.45, wid * 0.72, 0, 0);
+          ctx.closePath();
+          ctx.fillStyle = fill; ctx.fill();
+          if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1.1; ctx.stroke(); }
+          ctx.restore();
+        }
+        // 后层：三根大羽毛扇形展开
+        feather(40, 10, -1.02, '#e7f0fb', 'rgba(150,180,220,.7)');
+        feather(46, 11, -0.58, '#eef5fd', 'rgba(150,180,220,.7)');
+        feather(42, 10, -0.16, '#e7f0fb', 'rgba(150,180,220,.7)');
+        // 中层：白色羽毛
+        feather(33, 8.5, -0.82, '#ffffff', 'rgba(160,190,225,.75)');
+        feather(37, 9, -0.38, '#ffffff', 'rgba(160,190,225,.75)');
+        feather(31, 8, 0.02, '#ffffff', 'rgba(160,190,225,.75)');
+        // 前层：两根短羽毛
+        feather(23, 7, -0.55, '#ffffff', 'rgba(160,190,225,.6)');
+        feather(24, 7, -0.12, '#ffffff', 'rgba(160,190,225,.6)');
+        // 羽尖金点
+        ctx.fillStyle = '#f5b921';
+        [[36, -23], [39, -6], [19, -31]].forEach(function (p) {
+          ctx.beginPath(); ctx.arc(p[0], p[1], 1.7, 0, 6.29); ctx.fill();
+        });
+        ctx.restore();
+      }
+      drawWing(-1);
+      drawWing(1);
+      // 翅尖上方各一颗小星光
+      ctx.fillStyle = 'rgba(255,200,70,.95)';
+      [-1, 1].forEach(function (sd) {
+        var sxp = x + sd * 47, syp = base - 101;
+        ctx.beginPath();
+        ctx.moveTo(sxp, syp - 4); ctx.lineTo(sxp + 1.4, syp - 1.4); ctx.lineTo(sxp + 4, syp); ctx.lineTo(sxp + 1.4, syp + 1.4); ctx.lineTo(sxp, syp + 4); ctx.lineTo(sxp - 1.4, syp + 1.4); ctx.lineTo(sxp - 4, syp); ctx.lineTo(sxp - 1.4, syp - 1.4);
+        ctx.closePath(); ctx.fill();
+      });
       // 白袜腿 + 粉色芭蕾鞋（缎带交叉）
       ctx.fillStyle = '#ffffff';
       rr(x - 11, base - 36, 8.5, 33, 4); ctx.fill();
@@ -1495,65 +1531,83 @@
       ctx.fillStyle = '#ffd9b8';
       ctx.beginPath(); ctx.arc(x - 26, base - 106 + lift, 5.2, 0, 6.29); ctx.fill();
       ctx.beginPath(); ctx.arc(x + 26, base - 106 + lift, 5.2, 0, 6.29); ctx.fill();
-      // 脖子与头
+      // 脖子与头：脖子加宽加长、上下都扎进头和上衣里，再压一圈蓬蓬白毛领遮住接缝，不会再断开
+      var hy = base - 105, hr = 16;
       ctx.fillStyle = '#ffd9b8';
-      rr(x - 4, base - 92, 8, 9, 3); ctx.fill();
-      ctx.beginPath(); ctx.arc(x, base - 104, 14.5, 0, 6.29); ctx.fill();
-      // 棕色发髻 + 两侧垂发 + 白羽毛发饰（天鹅感）
-      ctx.fillStyle = '#7a4a21';
-      ctx.beginPath(); ctx.arc(x, base - 106, 14.8, Math.PI * 0.98, Math.PI * 2.02); ctx.closePath(); ctx.fill();
-      ctx.beginPath(); ctx.ellipse(x - 13.5, base - 99, 3.2, 7.5, 0.15, 0, 6.29); ctx.fill();
-      ctx.beginPath(); ctx.ellipse(x + 13.5, base - 99, 3.2, 7.5, -0.15, 0, 6.29); ctx.fill();
-      ctx.beginPath(); ctx.arc(x - 11, base - 117, 6.2, 0, 6.29); ctx.fill();
-      ctx.save();
-      ctx.translate(x - 15, base - 124); ctx.rotate(-0.7);
+      rr(x - 5, base - 97, 10, 16, 4); ctx.fill();
+      ctx.beginPath(); ctx.arc(x, hy, hr, 0, 6.29); ctx.fill();
+      // 下巴下方一层柔和阴影，让头和脖子连成一体
+      ctx.fillStyle = 'rgba(226,164,116,.45)';
+      ctx.beginPath(); ctx.ellipse(x, base - 89.8, 5.4, 2.3, 0, 0, 6.29); ctx.fill();
+      // 脖子根一圈蓬蓬白毛领，盖住脖子和上衣的接缝
       ctx.fillStyle = '#ffffff';
-      ctx.beginPath(); ctx.ellipse(0, 0, 5.5, 2.4, 0, 0, 6.29); ctx.fill();
+      for (var ci = -2; ci <= 2; ci++) {
+        ctx.beginPath(); ctx.arc(x + ci * 6.4, base - 85.5 - Math.abs(ci) * 0.7, 4.6, 0, 6.29); ctx.fill();
+      }
+      // 棕色头发 + 对称双发髻 + 两侧垂发 + 白羽毛发饰（天鹅感）
+      ctx.fillStyle = '#7a4a21';
+      ctx.beginPath(); ctx.arc(x, hy - 1, hr + 0.4, Math.PI * 0.98, Math.PI * 2.02); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(x - 14.2, base - 99, 3.4, 8.5, 0.12, 0, 6.29); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(x + 14.2, base - 99, 3.4, 8.5, -0.12, 0, 6.29); ctx.fill();
+      ctx.beginPath(); ctx.arc(x - 11.5, base - 118, 6.4, 0, 6.29); ctx.fill();
+      ctx.beginPath(); ctx.arc(x + 11.5, base - 118, 6.4, 0, 6.29); ctx.fill();
+      ctx.save();
+      ctx.translate(x - 16, base - 125); ctx.rotate(-0.7);
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.ellipse(0, 0, 6, 2.6, 0, 0, 6.29); ctx.fill();
       ctx.restore();
       ctx.fillStyle = '#d92323';
-      ctx.beginPath(); ctx.arc(x - 8, base - 113, 2.6, 0, 6.29); ctx.fill();
-      // 圣诞帽（向右轻垂）
+      ctx.beginPath(); ctx.arc(x - 8.5, base - 114, 2.6, 0, 6.29); ctx.fill();
+      // 圣诞帽（向右轻垂，配合稍大的头围加宽了一点）
       ctx.fillStyle = '#d92323';
       ctx.beginPath();
-      ctx.moveTo(x - 12, base - 112);
-      ctx.quadraticCurveTo(x - 2, base - 130, x + 13, base - 122);
-      ctx.quadraticCurveTo(x + 5, base - 115, x + 13, base - 111);
-      ctx.quadraticCurveTo(x, base - 107, x - 12, base - 112);
+      ctx.moveTo(x - 13, base - 113.5);
+      ctx.quadraticCurveTo(x - 2, base - 132, x + 14, base - 123.5);
+      ctx.quadraticCurveTo(x + 5.5, base - 116, x + 14, base - 112);
+      ctx.quadraticCurveTo(x, base - 108, x - 13, base - 113.5);
       ctx.closePath(); ctx.fill();
       ctx.fillStyle = '#ffffff';
-      rr(x - 14, base - 114.5, 28, 6.5, 3.25); ctx.fill();
-      ctx.beginPath(); ctx.arc(x + 13.5, base - 121, 4.6, 0, 6.29); ctx.fill();
-      // 脸：大眼睛（眼白 + 棕色虹膜 + 瞳孔 + 双高光 + 睫毛）、小鼻子、腮红
-      ctx.fillStyle = 'rgba(255,120,150,.55)';
-      ctx.beginPath(); ctx.ellipse(x - 10, base - 97.5, 3.8, 2.3, 0, 0, 6.29); ctx.fill();
-      ctx.beginPath(); ctx.ellipse(x + 10, base - 97.5, 3.8, 2.3, 0, 0, 6.29); ctx.fill();
+      rr(x - 15, base - 116, 30, 6.5, 3.25); ctx.fill();
+      ctx.beginPath(); ctx.arc(x + 14.5, base - 122.5, 4.8, 0, 6.29); ctx.fill();
+      // 脸：更大的眼睛 + 弯弯眉毛 + 浓一点的腮红 + 金色星星发夹，更可爱
+      ctx.fillStyle = 'rgba(255,110,145,.62)';
+      ctx.beginPath(); ctx.ellipse(x - 10.5, base - 98, 4.4, 2.7, 0, 0, 6.29); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(x + 10.5, base - 98, 4.4, 2.7, 0, 0, 6.29); ctx.fill();
+      ctx.fillStyle = '#f5b921';
+      ctx.beginPath();
+      var hxp = x + 11, hyp = base - 112.5;
+      ctx.moveTo(hxp, hyp - 2.8); ctx.lineTo(hxp + 1, hyp - 1); ctx.lineTo(hxp + 2.8, hyp); ctx.lineTo(hxp + 1, hyp + 1); ctx.lineTo(hxp, hyp + 2.8); ctx.lineTo(hxp - 1, hyp + 1); ctx.lineTo(hxp - 2.8, hyp); ctx.lineTo(hxp - 1, hyp - 1);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#5d3a1a'; ctx.lineWidth = 1.4; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.arc(x - 5.4, base - 104.2, 3, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+      ctx.beginPath(); ctx.arc(x + 5.4, base - 104.2, 3, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
       if (celebrate) {
         // 开心时弯弯的笑眼 + 张口笑
-        ctx.strokeStyle = '#3a2415'; ctx.lineWidth = 2.1; ctx.lineCap = 'round';
-        ctx.beginPath(); ctx.arc(x - 5.2, base - 101.5, 3.1, Math.PI * 1.08, Math.PI * 1.92); ctx.stroke();
-        ctx.beginPath(); ctx.arc(x + 5.2, base - 101.5, 3.1, Math.PI * 1.08, Math.PI * 1.92); ctx.stroke();
+        ctx.strokeStyle = '#3a2415'; ctx.lineWidth = 2.2; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.arc(x - 5.4, base - 102, 3.3, Math.PI * 1.08, Math.PI * 1.92); ctx.stroke();
+        ctx.beginPath(); ctx.arc(x + 5.4, base - 102, 3.3, Math.PI * 1.08, Math.PI * 1.92); ctx.stroke();
         ctx.fillStyle = '#a33b2e';
-        ctx.beginPath(); ctx.arc(x, base - 96.5, 3.6, 0, Math.PI); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.arc(x, base - 97, 3.8, 0, Math.PI); ctx.closePath(); ctx.fill();
         ctx.fillStyle = '#ff8fa3';
-        ctx.beginPath(); ctx.ellipse(x, base - 95.1, 2, 1.1, 0, 0, 6.29); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(x, base - 95.6, 2.2, 1.2, 0, 0, 6.29); ctx.fill();
       } else {
-        [-5.2, 5.2].forEach(function (ex) {
+        [-5.4, 5.4].forEach(function (ex) {
           ctx.fillStyle = '#ffffff';
-          ctx.beginPath(); ctx.ellipse(x + ex, base - 102, 3.1, 3.9, 0, 0, 6.29); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(x + ex, base - 102.5, 3.5, 4.5, 0, 0, 6.29); ctx.fill();
           ctx.fillStyle = '#6b3f22';
-          ctx.beginPath(); ctx.ellipse(x + ex, base - 101.7, 2.3, 3.1, 0, 0, 6.29); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(x + ex, base - 102.2, 2.6, 3.5, 0, 0, 6.29); ctx.fill();
           ctx.fillStyle = '#2a1608';
-          ctx.beginPath(); ctx.ellipse(x + ex, base - 101.5, 1.25, 1.9, 0, 0, 6.29); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(x + ex, base - 102, 1.4, 2.1, 0, 0, 6.29); ctx.fill();
           ctx.fillStyle = '#ffffff';
-          ctx.beginPath(); ctx.arc(x + ex - 0.8, base - 103.1, 0.95, 0, 6.29); ctx.fill();
-          ctx.beginPath(); ctx.arc(x + ex + 0.9, base - 100.3, 0.5, 0, 6.29); ctx.fill();
-          ctx.strokeStyle = '#3a2415'; ctx.lineWidth = 1.2; ctx.lineCap = 'round';
-          ctx.beginPath(); ctx.arc(x + ex, base - 102.3, 3.2, Math.PI * 1.12, Math.PI * 1.88); ctx.stroke();
+          ctx.beginPath(); ctx.arc(x + ex - 0.9, base - 103.7, 1.1, 0, 6.29); ctx.fill();
+          ctx.beginPath(); ctx.arc(x + ex + 1, base - 100.8, 0.55, 0, 6.29); ctx.fill();
+          ctx.strokeStyle = '#3a2415'; ctx.lineWidth = 1.5; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.arc(x + ex, base - 102.8, 3.6, Math.PI * 1.12, Math.PI * 1.88); ctx.stroke();
         });
         ctx.fillStyle = '#e0995c';
-        ctx.beginPath(); ctx.arc(x, base - 99, 0.8, 0, 6.29); ctx.fill();
+        ctx.beginPath(); ctx.arc(x, base - 99.3, 0.85, 0, 6.29); ctx.fill();
         ctx.strokeStyle = '#b3622d'; ctx.lineWidth = 1.6; ctx.lineCap = 'round';
-        ctx.beginPath(); ctx.arc(x, base - 98, 4.2, 0.35, Math.PI - 0.35); ctx.stroke();
+        ctx.beginPath(); ctx.arc(x, base - 98.3, 4.6, 0.35, Math.PI - 0.35); ctx.stroke();
       }
     }
     // 结算特写：放大的小女孩半身像（高举双手），表情按本局结果分四种心情——
@@ -1600,14 +1654,42 @@
       c.strokeStyle = '#d92323'; c.lineWidth = 17; c.lineCap = 'round';
       c.beginPath(); c.moveTo(122, 264); c.quadraticCurveTo(74, 202, 88, 122); c.stroke();
       c.beginPath(); c.moveTo(214, 264); c.quadraticCurveTo(262, 202, 248, 122); c.stroke();
-      // 背后天鹅翅膀
-      c.save();
-      c.translate(240, 256); c.rotate(-0.5);
-      c.fillStyle = '#ffffff';
-      c.beginPath(); c.ellipse(0, 0, 36, 16, 0, 0, 6.29); c.fill();
-      c.strokeStyle = 'rgba(160,190,225,.85)'; c.lineWidth = 3;
-      c.beginPath(); c.ellipse(0, 0, 24, 10, 0, 0, 6.29); c.stroke();
-      c.restore();
+      // 背后天鹅翅膀：左右对称展开，多层羽毛 + 羽尖金点，华丽版
+      function wingC(side) {
+        c.save();
+        c.translate(168 + side * 34, 252);
+        c.scale(side, 1);
+        function featherC(len, wid, ang, fill, stroke) {
+          c.save(); c.rotate(ang);
+          c.beginPath();
+          c.moveTo(0, 0);
+          c.quadraticCurveTo(len * 0.45, -wid, len, 0);
+          c.quadraticCurveTo(len * 0.45, wid * 0.72, 0, 0);
+          c.closePath();
+          c.fillStyle = fill; c.fill();
+          if (stroke) { c.strokeStyle = stroke; c.lineWidth = 2.2; c.stroke(); }
+          c.restore();
+        }
+        // 后层：三根大羽毛扇形展开
+        featherC(74, 19, -1.02, '#e7f0fb', 'rgba(150,180,220,.7)');
+        featherC(84, 21, -0.58, '#eef5fd', 'rgba(150,180,220,.7)');
+        featherC(76, 19, -0.16, '#e7f0fb', 'rgba(150,180,220,.7)');
+        // 中层：白色羽毛
+        featherC(60, 16, -0.82, '#ffffff', 'rgba(160,190,225,.75)');
+        featherC(66, 17, -0.38, '#ffffff', 'rgba(160,190,225,.75)');
+        featherC(56, 15, 0.02, '#ffffff', 'rgba(160,190,225,.75)');
+        // 前层：两根短羽毛
+        featherC(42, 13, -0.55, '#ffffff', 'rgba(160,190,225,.6)');
+        featherC(44, 13, -0.12, '#ffffff', 'rgba(160,190,225,.6)');
+        // 羽尖金点
+        c.fillStyle = '#f5b921';
+        [[66, -43], [71, -11], [36, -59]].forEach(function (p) {
+          c.beginPath(); c.arc(p[0], p[1], 3.2, 0, 6.29); c.fill();
+        });
+        c.restore();
+      }
+      wingC(-1);
+      wingC(1);
       // 蓬蓬天鹅裙（底部）
       c.fillStyle = '#e8f1fb';
       c.beginPath();
@@ -1629,10 +1711,18 @@
       c.beginPath(); c.moveTo(168, 258); c.lineTo(190, 246); c.lineTo(190, 270); c.closePath(); c.fill();
       c.fillStyle = '#177a43';
       c.beginPath(); c.arc(168, 258, 7, 0, 6.29); c.fill();
-      // 脖子与头
+      // 脖子与头：脖子加宽加长、上下都扎进头和上衣里，再压一圈蓬蓬白毛领遮住接缝，不会再断开
       c.fillStyle = '#ffd9b8';
-      rrC(156, 202, 24, 28, 8); c.fill();
+      rrC(154, 192, 28, 42, 9); c.fill();
       c.beginPath(); c.arc(168, 142, 56, 0, 6.29); c.fill();
+      // 下巴下方一层柔和阴影，让头和脖子连成一体
+      c.fillStyle = 'rgba(226,164,116,.4)';
+      c.beginPath(); c.ellipse(168, 196.5, 15, 5.5, 0, 0, 6.29); c.fill();
+      // 脖子根一圈蓬蓬白毛领，盖住脖子和上衣的接缝
+      c.fillStyle = '#ffffff';
+      for (var ci2 = -2; ci2 <= 2; ci2++) {
+        c.beginPath(); c.arc(168 + ci2 * 15, 227 - Math.abs(ci2) * 1.5, 10.5, 0, 6.29); c.fill();
+      }
       // 头发 + 发髻 + 羽毛发饰
       c.fillStyle = '#7a4a21';
       c.beginPath(); c.arc(168, 134, 57, Math.PI * 0.98, Math.PI * 2.02); c.closePath(); c.fill();
@@ -1722,7 +1812,10 @@
         c.fillStyle = '#ff8fa3';
         c.beginPath(); c.ellipse(168, 170, 7, 3.6, 0, 0, 6.29); c.fill();
       } else if (mood === 'common') {
-        // 日常小奖：满足的微笑——大眼睛亮晶晶，嘴角弯弯
+        // 日常小奖：满足的微笑——弯弯眉毛 + 大眼睛亮晶晶，嘴角弯弯
+        c.strokeStyle = '#8a5a3a'; c.lineWidth = 3.6; c.lineCap = 'round';
+        c.beginPath(); c.arc(140, 134, 10.5, Math.PI * 1.18, Math.PI * 1.82); c.stroke();
+        c.beginPath(); c.arc(196, 134, 10.5, Math.PI * 1.18, Math.PI * 1.82); c.stroke();
         bigEyes();
         c.strokeStyle = '#b3622d'; c.lineWidth = 4.5; c.lineCap = 'round';
         c.beginPath(); c.arc(168, 169, 11, 0.25, Math.PI - 0.25); c.stroke();
